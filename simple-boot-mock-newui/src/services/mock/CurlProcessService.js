@@ -60,9 +60,9 @@ export function curl2Json (curlCmd) {
   })
 
   // --------- method ----------
-  const methodIndex = tokens.findIndex(t => t === '-X')
+  const methodIndex = tokens.findIndex(t => t === '-X' || t === '--request')
   if (methodIndex >= 0 && tokens[methodIndex + 1]) {
-    result.method = tokens[methodIndex + 1].toUpperCase()
+    result.method = stripQuotes(tokens[methodIndex + 1]).trim().toUpperCase() || 'GET'
   }
 
   // --------- headers 变成数组 ----------
