@@ -180,7 +180,7 @@ const requestProxyUrl = computed(() => {
     <el-row class="margin-bottom1">
       <el-col :span="14">
         <el-tag
-          :type="methodsConfig[requestItem.method].type"
+          :type="methodsConfig[requestItem.method]?.type ?? 'info'"
           size="small"
           effect="dark"
         >
