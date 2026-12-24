@@ -12,11 +12,11 @@ export const getStatusCode = (data, options = {}) => {
   } else if (data.statusCode < 500) {
     type = 'warning'
   }
-  const status = ALL_STATUS_CODES.find(status => data.statusCode === status.code)
-  const statusLabel = status ? $i18nMsg(`${status.labelCn} - ${(status.labelEn)}`, `${status.labelEn} - ${(status.labelCn)}`) : ''
-  if (!status) {
+  if (data.statusCode == null || data.statusCode === '') {
     return ''
   }
+  const status = ALL_STATUS_CODES.find(status => Number(data.statusCode) === status.code)
+  const statusLabel = status ? $i18nMsg(`${status.labelCn} - ${status.labelEn}`, `${status.labelEn} - ${status.labelCn}`) : String(data.statusCode)
   const toggleDefault = options?.onToggleDefault
   return <ElText type="success">
     {data.defaultFlag

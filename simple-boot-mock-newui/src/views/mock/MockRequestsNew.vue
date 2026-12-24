@@ -564,8 +564,8 @@ const projectDeletable = computed(() => checkProjectDeletable(mockProject.value)
 const methodsConfig = Object.fromEntries(ALL_METHODS.map(method => [method.method, method]))
 
 const methodFormatter = item => {
-  return methodsConfig[item.method]
-    ? <ElTag type={methodsConfig[item.method]?.type}
+  return item.method
+    ? <ElTag type={methodsConfig[item.method]?.type ?? 'info'}
                size="small"
                effect="dark">{item.method}</ElTag>
     : ''
