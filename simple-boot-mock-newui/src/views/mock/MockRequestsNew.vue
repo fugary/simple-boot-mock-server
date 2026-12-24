@@ -621,6 +621,7 @@ const toShowHistoryWindow = (current) => {
       }
     }, {
       labelKey: 'mock.label.loadBalanceType',
+      property: 'loadBalancer',
       formatter: getLoadBalancerLabel
     }, {
       labelKey: 'mock.label.proxyUrl',
