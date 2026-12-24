@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { useEventBus } from '@vueuse/core'
 
 import { useGlobalConfigStore } from '@/stores/GlobalConfigStore'
 import { useLoginConfigStore } from '@/stores/LoginConfigStore'
@@ -18,12 +19,8 @@ export const hasLoading = config => {
   return config?.loading ?? GLOBAL_LOADING
 }
 
-export const clearTooltip = () => {
-  setTimeout(() => {
-    document.querySelectorAll('.common-el-tooltip,.common-el-popover')
-      .forEach(el => el.remove()) // 清理所有残留 Tooltip
-  })
-}
+const tooltipBus = useEventBus('clear-common-tooltip')
+export const clearTooltip = () => tooltipBus.emit()
 
 /**
  * @param config {ServiceRequestConfig}

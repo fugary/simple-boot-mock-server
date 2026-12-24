@@ -251,7 +251,7 @@ export const extendCurlParams = (paramTarget, curlStr) => {
     return
   }
   const curlObj = curl2Json(curlStr)
-  console.log('===============================curl', curlObj, curlStr)
+  if (!curlObj.url) return
   if (paramTarget.value) {
     paramTarget.value.requestBody = !isGetMethod(paramTarget.value.method || curlObj.method) ? curlObj.bodyStr : undefined
     paramTarget.value.requestParams = curlObj.query || []
@@ -268,10 +268,11 @@ export const pasteCurl2Request = (request, curlStr) => {
     const curlObj = extendCurlParams({
       value: mockParams
     }, curlStr)
+    if (!curlObj) return true
     request.method = curlObj.method
     request.requestPath = curlObj.path || request.requestPath
     request.proxyUrl = curlObj.origin || request.proxyUrl
-    request.mockParams = request.mockParams || JSON.stringify(mockParams)
+    request.mockParams = JSON.stringify(mockParams)
     return true
   }
 }

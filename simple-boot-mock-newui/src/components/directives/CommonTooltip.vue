@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { useEventBus } from '@vueuse/core'
 const triggerRef = ref()
 const visible = ref(false)
 
@@ -23,6 +24,8 @@ const setConfig = (config) => {
 const showOrHideTooltip = (show) => {
   visible.value = show
 }
+
+useEventBus('clear-common-tooltip').on(() => showOrHideTooltip(false))
 
 defineExpose({
   triggerRef,
