@@ -365,7 +365,7 @@ export const toProxyUrlParams = (proxyUrl) => {
   let proxyUrlParams = []
   if (isJson(proxyUrl)) {
     proxyUrlParams = JSON.parse(proxyUrl)
-  } else if (isString(proxyUrl)) {
+  } else if (isString(proxyUrl) && proxyUrl.trim()) {
     proxyUrlParams = [{
       enabled: true,
       name: 'default',
@@ -375,12 +375,27 @@ export const toProxyUrlParams = (proxyUrl) => {
   return proxyUrlParams
 }
 
+export const withProxyUrl = ({ proxyUrlParams, ...item }) => {
+  if (proxyUrlParams) {
+    const urls = proxyUrlParams.filter(param => param.value)
+    item.proxyUrl = urls.length ? JSON.stringify(urls) : null
+  }
+  return item
+}
+
 export const calcProxyUrl = (proxyUrl) => calcProxyUrlParam(proxyUrl)?.value
 
 export const calcProxyUrlParam = (proxyUrl) => toProxyUrlParams(proxyUrl).find(url => url.enabled && !!url.value)
 
 export const getProxyUrlOptions = () => {
   return {
+    formProp: 'proxyUrlParams',
+    showCopyButton: false,
+    showPasteButton: false,
+    showValueConfig: false,
+    singleEnable: true,
+    nameSpan: 7,
+    valueSpan: 12,
     nameDynamicOption: () => {
       return {
         placeholder: $i18nKey('common.msg.commonInput', 'common.label.name'),

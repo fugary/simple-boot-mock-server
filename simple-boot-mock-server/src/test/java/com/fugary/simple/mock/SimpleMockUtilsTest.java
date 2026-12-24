@@ -57,6 +57,21 @@ class SimpleMockUtilsTest {
     }
 
     @Test
+    void requestProxyListShouldOverrideGroupOnlyWhenEnabled() {
+        MockGroup group = new MockGroup();
+        group.setProxyUrl("https://group.example.com");
+        MockRequest request = new MockRequest();
+        String disabled = "{\"enabled\":false,\"value\":\"https://dev.example.com\"}";
+        request.setProxyUrl("[" + disabled + ",{\"enabled\":true,\"value\":\"https://test.example.com\"}]");
+        assertEquals(Pair.of("https://test.example.com", GROUP_REQUEST),
+                SimpleMockUtils.calcValidProxyUrlInfo(group, request));
+
+        request.setProxyUrl("[" + disabled + "]");
+        assertEquals(Pair.of("https://group.example.com", GROUP_GROUP),
+                SimpleMockUtils.calcValidProxyUrlInfo(group, request));
+    }
+
+    @Test
     void calcValidProxyUrlInfoShouldIgnoreInvalidProxyUrl() {
         MockGroup group = new MockGroup();
         group.setProxyUrl("ftp://invalid.example.com");

@@ -3,6 +3,7 @@ import { formatDate, formatJsonStr } from '@/utils'
 import { isFunction } from 'lodash-es'
 import { showCodeWindow } from '@/utils/DynamicUtils'
 import { MOCK_LOAD_BALANCE_OPTIONS } from '@/consts/MockConstants'
+import { toProxyUrlParams } from '@/services/mock/MockCommonService'
 
 export const getLoadBalancerLabel = (request) => {
   const loadBalancer = request.loadBalancer
@@ -19,7 +20,7 @@ export const getRequestHistoryViewOptions = (request) => {
     { labelKey: 'mock.label.method', prop: 'method' },
     { label: 'Content Type', prop: 'contentType' },
     { labelKey: 'mock.label.scenario', prop: 'scenarioCode' },
-    { labelKey: 'mock.label.proxyUrl', prop: 'proxyUrl' },
+    { labelKey: 'mock.label.proxyUrl', prop: () => formatJsonStr(toProxyUrlParams(request.proxyUrl)) },
     { labelKey: 'common.label.status', prop: () => [$i18nBundle('common.label.statusDisabled'), $i18nBundle('common.label.statusEnabled')][request.status] },
     {
       labelKey: 'mock.label.disabledMock',

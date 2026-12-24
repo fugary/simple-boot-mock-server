@@ -30,10 +30,17 @@ test('调试窗口粘贴 cURL 后更新参数和请求头，保留当前接口�
 })
 
 test('编辑弹窗重新粘贴 cURL 后更新已有参数并保留认证配置', () => {
-  const request = { mockParams: JSON.stringify({ requestParams: [{ name: 'old' }], authContent: { authType: 'none' } }) }
+  const request = {
+    proxyUrlParams: [{ enabled: false, value: 'https://dev.example.com' }, { enabled: true, name: 'test', value: 'https://old.example.com' }],
+    mockParams: JSON.stringify({ requestParams: [{ name: 'old' }], authContent: { authType: 'none' } })
+  }
   pasteCurl2Request(request, "curl 'https://example.com/test?id=42' -X 'POST' -d 'new body'")
   const params = JSON.parse(request.mockParams)
   assert.equal(request.method, 'POST')
+  assert.deepEqual(request.proxyUrlParams, [
+    { enabled: false, value: 'https://dev.example.com' },
+    { enabled: true, name: 'test', value: 'https://example.com' }
+  ])
   assert.equal(params.requestParams[0].name, 'id')
   assert.equal(params.requestBody, 'new body')
   assert.equal(params.authContent.authType, 'none')
@@ -52,9 +59,11 @@ test('无 URL 的 cURL 不覆盖两个弹窗中的参数', () => {
 for (const shell of ['bash', 'cmd']) {
   test(`${shell} 复制并粘贴请求时方法不带引号`, async () => {
     const command = await buildCurlCommand({ method: 'GET' }, '/test', shell)
-    const request = {}
+    const request = { proxyUrlParams: [] }
     assert.equal(pasteCurl2Request(request, command), true)
     assert.equal(request.method, 'GET')
     assert.equal(request.requestPath, '/test')
+    assert.equal(request.proxyUrlParams[0].value, 'https://example.com')
+    assert.equal(request.proxyUrlParams[0].enabled, true)
   })
 }

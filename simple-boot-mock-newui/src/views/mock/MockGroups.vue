@@ -55,7 +55,8 @@ import {
   calcProxyUrlParam,
   getProxyUrlOptions,
   toProxyUrlParams,
-  useContentTypeOption
+  useContentTypeOption,
+  withProxyUrl
 } from '@/services/mock/MockCommonService'
 import CommonParamsEdit from '@/views/components/utils/CommonParamsEdit.vue'
 import { filterProjectOptionsByAuthority, useProjectEditHook, useSelectProjects } from '@/hooks/mock/MockProjectHooks'
@@ -899,10 +900,7 @@ const editFormOptions = computed(() => {
   return filteredOptions
 })
 const saveGroupItem = (item) => {
-  if (Object.prototype.hasOwnProperty.call(item, 'proxyUrlParams')) {
-    item.proxyUrl = item.proxyUrlParams?.length ? JSON.stringify(item.proxyUrlParams.filter(param => param.value)) : null
-  }
-  return saveOrUpdate(item).then(() => {
+  return saveOrUpdate(withProxyUrl(item)).then(() => {
     loadMockGroups()
   })
 }
@@ -1041,7 +1039,7 @@ const recoverFromHistoryFunc = (history) => {
   })
 }
 
-const { nameDynamicOption, valueDynamicOption } = getProxyUrlOptions()
+const proxyUrlOptions = getProxyUrlOptions()
 </script>
 
 <template>
@@ -1197,15 +1195,7 @@ const { nameDynamicOption, valueDynamicOption } = getProxyUrlOptions()
         >
           <common-params-edit
             v-model="currentGroup.proxyUrlParams"
-            form-prop="proxyUrlParams"
-            :name-dynamic-option="nameDynamicOption"
-            :value-dynamic-option="valueDynamicOption"
-            :show-copy-button="false"
-            :show-paste-button="false"
-            :show-value-config="false"
-            single-enable
-            :name-span="7"
-            :value-span="12"
+            v-bind="proxyUrlOptions"
           />
         </common-form-control>
         <br>

@@ -38,8 +38,9 @@ import {
   showCompareWindowNew
 } from '@/services/mock/NewMockDiffService'
 import { MOCK_LOAD_BALANCE_OPTIONS, MOCK_LOAD_BALANCE_TYPE } from '@/consts/MockConstants'
-import { calcUrl, pasteCurl2Request } from '@/services/mock/CurlProcessService'
-import { useContentTypeOption } from '@/services/mock/MockCommonService'
+import { calcUrl, pasteCurl2Request, setProxyOrigin } from '@/services/mock/CurlProcessService'
+import { calcProxyUrl, getProxyUrlOptions, toProxyUrlParams, useContentTypeOption, withProxyUrl } from '@/services/mock/MockCommonService'
+import CommonParamsEdit from '@/views/components/utils/CommonParamsEdit.vue'
 import { set } from 'lodash-es'
 import { useMockMonacoFieldOption } from '@/services/mock/MockEditService'
 import MockScenarioManageWindow from '@/views/components/mock/MockScenarioManageWindow.vue'
@@ -265,6 +266,7 @@ const newRequestItem = () => ({
 const showEditWindow = ref(false)
 const showMore = ref(false)
 const hiddenKeys = ['delay', 'contentType', 'matchPattern', 'loadBalancer', 'roundRobinKeyExpression', 'postProcessor', 'description']
+const proxyUrlOptions = getProxyUrlOptions()
 const currentRequest = ref(newRequestItem())
 const selectRequest = ref()
 const newOrEdit = async id => {
@@ -275,6 +277,7 @@ const newOrEdit = async id => {
   } else {
     currentRequest.value = newRequestItem()
   }
+  currentRequest.value.proxyUrlParams = toProxyUrlParams(currentRequest.value.proxyUrl)
   if (scenarioList.value.length > 0) {
     currentRequest.value.scenarioCode = currentRequest.value?.scenarioCode || ''
   } else {
@@ -341,7 +344,7 @@ const editFormOptions = computed(() => {
       const urlObj = calcUrl(val)
       val = urlObj?.pathname
       if (urlObj?.origin) {
-        currentRequest.value.proxyUrl = urlObj.origin
+        setProxyOrigin(currentRequest.value.proxyUrlParams, urlObj.origin)
       }
       currentRequest.value.requestPath = val && !val.startsWith('/') ? `/${val.trim()}` : val
     }
@@ -351,14 +354,8 @@ const editFormOptions = computed(() => {
     tooltip: $i18nBundle('mock.msg.requestNameTooltip')
   }, {
     labelKey: 'mock.label.proxyUrl',
-    prop: 'proxyUrl',
-    tooltip: $i18nBundle('mock.msg.proxyUrlTooltip'),
-    rules: [{
-      message: $i18nBundle('mock.msg.proxyUrlMsg'),
-      validator: () => {
-        return !currentRequest.value?.proxyUrl || /^https?:\/\/.+/.test(currentRequest.value?.proxyUrl)
-      }
-    }]
+    slot: 'proxyUrlParams',
+    tooltip: $i18nBundle('mock.msg.proxyUrlTooltip')
   }, { ...useFormStatus(), style: pairedFieldStyle },
   { ...useFormDisableMock(), style: pairedFieldStyle },
   { ...useFormDelay(), style: pairedFieldStyle },
@@ -422,7 +419,7 @@ const editFormOptions = computed(() => {
 })
 
 const saveMockRequest = item => {
-  const saveItem = { ...item }
+  const saveItem = withProxyUrl(item)
   saveItem.scenarioCode = saveItem?.scenarioCode || undefined
   return MockRequestApi.saveOrUpdate(saveItem)
     .then((data) => {
@@ -628,7 +625,8 @@ const toShowHistoryWindow = (current) => {
     }, {
       labelKey: 'mock.label.proxyUrl',
       property: 'proxyUrl',
-      minWidth: '200px'
+      minWidth: '200px',
+      formatter: data => calcProxyUrl(data.proxyUrl)
     }, {
       labelKey: 'mock.label.requestName',
       property: 'requestName',
@@ -843,6 +841,18 @@ const toShowHistoryWindow = (current) => {
       inline-auto-mode
       :editable="projectWritable"
     >
+      <template #proxyUrlParams="{option}">
+        <common-form-control
+          :model="currentRequest"
+          :option="option"
+        >
+          <common-params-edit
+            v-model="currentRequest.proxyUrlParams"
+            v-bind="proxyUrlOptions"
+          />
+        </common-form-control>
+        <br>
+      </template>
       <template #moreOptions>
         <div class="form-edit-width-100 flex-center">
           <el-button

@@ -260,6 +260,15 @@ export const extendCurlParams = (paramTarget, curlStr) => {
   return curlObj
 }
 
+export const setProxyOrigin = (params, origin) => {
+  const active = params.find(param => param.enabled)
+  if (active) {
+    active.value = origin
+  } else {
+    params.push({ enabled: true, name: 'default', value: origin })
+  }
+}
+
 export const pasteCurl2Request = (request, curlStr) => {
   if (isCURLStr(curlStr)) { // curl格式
     const mockParams = request.mockParams
@@ -271,7 +280,7 @@ export const pasteCurl2Request = (request, curlStr) => {
     if (!curlObj) return true
     request.method = curlObj.method
     request.requestPath = curlObj.path || request.requestPath
-    request.proxyUrl = curlObj.origin || request.proxyUrl
+    setProxyOrigin(request.proxyUrlParams, curlObj.origin)
     request.mockParams = JSON.stringify(mockParams)
     return true
   }
