@@ -11,6 +11,17 @@ export const getLoadBalancerLabel = (request) => {
   return labelKey ? $i18nBundle(labelKey) : loadBalancer
 }
 
+export const getProxyUrlHistoryOption = (proxyUrl) => {
+  const urls = toProxyUrlParams(proxyUrl).filter(item => item.value)
+  return {
+    labelKey: 'mock.label.proxyUrl',
+    enabled: urls.length > 0,
+    prop: () => urls.map(({ enabled, name, value }) =>
+      `[${enabled ? '√' : ' '}] ${name ? name + ' ' : ''}${value}`
+    ).join('\n')
+  }
+}
+
 export const getRequestHistoryViewOptions = (request) => {
   return [
     { labelKey: 'mock.label.requestPath', prop: 'requestPath' },
@@ -20,7 +31,7 @@ export const getRequestHistoryViewOptions = (request) => {
     { labelKey: 'mock.label.method', prop: 'method' },
     { label: 'Content Type', prop: 'contentType' },
     { labelKey: 'mock.label.scenario', prop: 'scenarioCode' },
-    { labelKey: 'mock.label.proxyUrl', prop: () => formatJsonStr(toProxyUrlParams(request.proxyUrl)) },
+    getProxyUrlHistoryOption(request.proxyUrl),
     { labelKey: 'common.label.status', prop: () => [$i18nBundle('common.label.statusDisabled'), $i18nBundle('common.label.statusEnabled')][request.status] },
     {
       labelKey: 'mock.label.disabledMock',

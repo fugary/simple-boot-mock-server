@@ -32,6 +32,7 @@ import { useFormDelay, useFormDisableMock, useFormStatus, useFormTopFlag, useSea
 import SimpleEditWindow from '@/views/components/utils/SimpleEditWindow.vue'
 import MockUrlCopyLink from '@/views/components/mock/MockUrlCopyLink.vue'
 import {
+  getProxyUrlHistoryOption,
   showCompareWindowNew
 } from '@/services/mock/NewMockDiffService'
 import { useLoginConfigStore } from '@/stores/LoginConfigStore'
@@ -91,10 +92,7 @@ const getGroupHistoryViewOptions = (group) => {
   }, {
     labelKey: 'common.label.modifier',
     prop: () => group.modifier || group.creator
-  }, {
-    labelKey: 'mock.label.proxyUrl',
-    prop: () => calcProxyUrl(group.proxyUrl)
-  }, {
+  }, getProxyUrlHistoryOption(group.proxyUrl), {
     labelKey: 'common.label.status',
     prop: () => [$i18nBundle('common.label.statusDisabled'), $i18nBundle('common.label.statusEnabled')][group.status]
   }, {
